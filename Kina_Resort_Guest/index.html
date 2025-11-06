@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kina Resort – Online Reservations</title>
+    <meta
+      name="description"
+      content="Kina Resort online reservation system: browse rooms, view packages, check weather, and book your tropical stay."
+    />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+    <link rel="stylesheet" href="assets/css/styles.css?v=42" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header id="site-header" aria-label="Global">
+      <nav class="container nav" aria-label="Primary">
+        <a class="brand" href="#/">
+          <img
+            src="images/kina-logo1.png"
+            alt="Kina Resort logo"
+            style="height: 60px; width: auto"
+          />
+        </a>
+        <button
+          class="nav-toggle"
+          aria-expanded="false"
+          aria-controls="primary-menu"
+          aria-label="Toggle navigation"
+        >
+          ☰
+        </button>
+        <ul id="primary-menu" class="menu" role="menubar">
+          <li role="none"><a role="menuitem" href="#/packages" data-nav="packages">Packages</a></li>
+          <li role="none"><a role="menuitem" href="#/my-bookings" data-nav="bookings" data-auth-required style="display: none;">Bookings</a></li>
+          <li role="none"><a role="menuitem" href="#/weather" data-nav="weather">Weather</a></li>
+          <li role="none"><a role="menuitem" href="#/about" data-nav="about">About</a></li>
+          <li role="none">
+            <a role="menuitem" href="#/auth" class="account-btn" data-nav="account">Login</a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1"></main>
+
+    <footer id="site-footer" aria-label="Footer"></footer>
+
+    <div id="modal-root" aria-live="polite" aria-relevant="additions"></div>
+    <div id="toast-root" aria-live="assertive" aria-atomic="true"></div>
+    <div id="loader-root" hidden aria-hidden="true"></div>
+
+    <!-- Back to top button -->
+    <button
+      id="back-to-top"
+      class="back-to-top"
+      aria-label="Back to top"
+      title="Back to top"
+    >
+      <!-- circular arrow icon -->
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <path
+          d="M12 19V5"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+        <path
+          d="M6 11l6-6 6 6"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle
+          cx="12"
+          cy="12"
+          r="10"
+          stroke="currentColor"
+          stroke-width="1.5"
+          opacity=".2"
+        />
+      </svg>
+    </button>
+
+    <!-- Resort AI floating button (next to Up button) -->
+    <button
+      id="resort-ai"
+      class="ai-button"
+      aria-label="Resort AI"
+      title="Resort AI"
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path
+          d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+        />
+        <path d="M13 8H7" />
+        <path d="M17 12H7" />
+      </svg>
+    </button>
+
+    <!-- AI Chatbot Notification Popup -->
+    <div id="ai-notification" class="ai-notification" style="display: none">
+      <div class="ai-notification-content">
+        <div class="ai-notification-text">
+          <strong>Have inquiries?</strong>
+          <span>Ask our AI assistant!</span>
+        </div>
+        <button class="ai-notification-close" onclick="closeAINotification()">
+          ×
+        </button>
+      </div>
+    </div>
+
+    <!-- AI Chatbot Conversation Popup -->
+    <div id="ai-chat-popup" class="ai-chat-popup" style="display: none">
+      <div class="ai-chat-header">
+        <div class="ai-chat-user-info">
+          <div class="ai-avatar">
+            <div class="avatar-img">🤖</div>
+          </div>
+          <div class="ai-chat-details">
+            <h3 class="ai-name">Kina Resort AI</h3>
+            <span class="ai-status">
+              <span class="status-dot"></span>
+              Online
+            </span>
+          </div>
+        </div>
+        <div class="ai-chat-actions">
+          <button class="ai-chat-minimize" onclick="minimizeAIChat()" title="Minimize">
+            −
+          </button>
+          <button class="ai-chat-close" onclick="closeAIChat()" title="Close">
+            ×
+          </button>
+        </div>
+      </div>
+      
+      <div class="ai-chat-messages" id="ai-chat-messages">
+        <div class="message-group ai-message-group">
+          <div class="message-avatar">
+            <div class="avatar-img">🤖</div>
+          </div>
+          <div class="message-bubble ai-message-bubble">
+            <div class="message-text">
+              <p>Hello! I'm your Kina Resort assistant. How can I help you today?</p>
+            </div>
+            <div class="message-time">Just now</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="ai-chat-input-container">
+        <div class="ai-chat-input-wrapper">
+          <input 
+            type="text" 
+            id="ai-chat-input" 
+            class="ai-chat-input" 
+            placeholder="Type a message..."
+            onkeypress="handleAIChatKeypress(event)"
+          >
+          <button class="ai-chat-send" onclick="sendAIMessage()" title="Send message">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22,2 15,22 11,13 2,9 22,2"></polygon>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page Templates: keep structure in HTML for readability and easy edits -->
+    <template id="tpl-home">
+      <section id="section-promo-hero" class="promo-hero-section">
+        <!-- Promotional Hero Carousel -->
+        <div class="promo-hero-carousel">
+          <div class="promo-hero-track">
+            
+            <!-- Slide 1: Room (Single Image) -->
+            <div class="promo-hero-slide">
+              <div class="promo-hero-single-image" data-src="images/forRoom.JPG"></div>
+              <div class="promo-hero-overlay"></div>
+              <div class="promo-hero-content">
+                <span class="promo-hero-badge">Rooms</span>
+                <h2 class="promo-hero-title">Room Accomodations</h2>
+                <p class="promo-hero-desc">Modern rooms with stunning views, premium amenities, and comfort.</p>
+                <div class="promo-hero-details">
+                  <div class="detail-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>Up to 4 guests</span>
+                  </div>
+                  <div class="detail-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span>Only ₱1,500/night</span>
+                  </div>
+                  <div class="detail-item discount">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <path d="M12 6v6l4 2"></path>
+                    </svg>
+                    <span>10% off for groups 4+</span>
+                  </div>
+                </div>
+                <div class="promo-hero-actions">
+                  <a class="btn primary large" href="#/packages">Book Now</a>
+                  <a class="btn hollow large" href="#/weather">View Calendar</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slide 2: Cottages Collage -->
+            <div class="promo-hero-slide">
+              <div class="promo-collage">
+                <div class="collage-item large" data-src="images/cottage_1.JPG"></div>
+                <div class="collage-item" data-src="images/cottage_2.JPG"></div>
+                <div class="collage-item" data-src="images/cottage-3.JPG"></div>
+                <div class="collage-item" data-src="images/pool_2.jpg"></div>
+              </div>
+              <div class="promo-hero-overlay"></div>
+              <div class="promo-hero-content">
+                <span class="promo-hero-badge cottage">Cottages</span>
+                <h2 class="promo-hero-title">Private Paradise</h2>
+                <p class="promo-hero-desc">Exclusive cottages for relaxation after activities!</p>
+                <div class="promo-hero-details">
+                  <div class="detail-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>Up to 8 guests</span>
+                  </div>
+                  <div class="detail-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span>Starting from ₱300</span>
+                  </div>
+                  <div class="detail-item discount">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <path d="M12 6v6l4 2"></path>
+                    </svg>
+                    <span>10% off for groups 4+</span>
+                  </div>
+                </div>
+                <div class="promo-hero-actions">
+                  <a class="btn primary large" href="#/packages">Book Now</a>
+                  <a class="btn hollow large" href="#/weather">View Calendar</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slide 3: Special Packages -->
+            <div class="promo-hero-slide">
+              <div class="promo-collage">
+                <div class="collage-item large" data-src="images/to be used for special package (2).JPG"></div>
+                <div class="collage-item" data-src="images/to be used for special package (3).JPG"></div>
+                <div class="collage-item" data-src="images/to be used for special package (4).JPG"></div>
+                <div class="collage-item" data-src="images/cottage-3.JPG"></div>
+              </div>
+              <div class="promo-hero-overlay"></div>
+              <div class="promo-hero-content">
+                <span class="promo-hero-badge packages">Special Packages</span>
+                <h2 class="promo-hero-title">10% OFF —</h2>
+                <p class="promo-hero-desc">for groups of 4 or more guests, and for children</p>
+                <div class="promo-hero-details">
+                  <div class="detail-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>Adult Morning: ₱70 | Night: ₱120</span>
+                  </div>
+                  <div class="detail-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24"></path>
+                    </svg>
+                    <span>Kids Morning: ₱60 | Night: ₱100</span>
+                  </div>
+                  <div class="detail-item discount">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"></path>
+                    </svg>
+                    <span>1 Year old: FREE | Height-based pricing</span>
+                  </div>
+                </div>
+                <div class="promo-hero-actions">
+                  <a class="btn primary large" href="#/packages">Book Now</a>
+                  <a class="btn hollow large" href="#/weather">View Calendar</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slide 4: Function Hall Services (Single Large Image) -->
+            <div class="promo-hero-slide">
+              <div class="promo-hero-single-image" data-src="images/Function Hall.JPG"></div>
+              <div class="promo-hero-overlay"></div>
+              <div class="promo-hero-content">
+                <span class="promo-hero-badge function-hall">Function Hall</span>
+                <h2 class="promo-hero-title">Exclusive Events & Celebrations</h2>
+                <p class="promo-hero-desc">Perfect venue for special occasions, or formal meetings.</p>
+                <div class="promo-hero-details">
+                  <div class="detail-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>Up to 100 guests</span>
+                  </div>
+                  <div class="detail-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 10H3M16 2v4M8 2v4"></path>
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    </svg>
+                    <span>Full-day packages</span>
+                  </div>
+                  <div class="detail-item discount">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <path d="M12 6v6l4 2"></path>
+                    </svg>
+                    <span>Special event rates</span>
+                  </div>
+                </div>
+                <div class="promo-hero-actions">
+                  <a class="btn primary large" href="#/my-bookings">Book Now</a>
+                  <a class="btn hollow large" href="#/weather">View Calendar</a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Navigation Controls -->
+        <button class="promo-hero-nav promo-hero-prev" aria-label="Previous slide">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        
+        <button class="promo-hero-nav promo-hero-next" aria-label="Next slide">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <!-- Welcome Overlay -->
+        <div class="welcome-overlay">
+          <div class="eyebrow">Welcome to</div>
+          <h1 class="h1">Kina Resort</h1>
+        </div>
+
+        <!-- Dots Navigation -->
+        <div class="promo-hero-dots"></div>
+      </section>
+
+      <section id="section-pool">
+        <div class="container">
+          <div class="section-head"><h2>Our Pool</h2></div>
+        </div>
+        <div class="pool-showcase">
+          <div class="pool-hero" data-src="images/pool slide.JPG">
+            <div class="pool-hero-overlay">
+              <h3>Experience Paradise</h3>
+              <p>Pool with breathtaking long slide</p>
+            </div>
+          </div>
+          
+          <div class="pool-features">
+            <div class="pool-feature-card">
+              <div class="pool-feature-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                </svg>
+              </div>
+              <h4>Pool Playground</h4>
+              <p>Interactive water games, splash zones, and floating obstacles perfect for all ages</p>
+            </div>
+            
+            <div class="pool-feature-card">
+              <div class="pool-feature-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                </svg>
+              </div>
+              <h4>Long Water Slide</h4>
+              <p>Thrilling 15-meter slide perfect for all ages</p>
+            </div>
+            
+            <div class="pool-feature-card">
+              <div class="pool-feature-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <h4>Open Monday to Saturday</h4>
+              <p>Monday - Friday 6:00 AM - 10:00 PM / Saturday 6:00 AM - 6:00 PM</p>
+            </div>
+          </div>
+          
+          <div class="pool-gallery">
+            <div class="pool-gallery-item" data-src="images/pool 1.jpg"></div>
+            <div class="pool-gallery-item" data-src="images/pool.jpg"></div>
+            <div class="pool-gallery-item" data-src="images/pool_2.jpg"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-gallery">
+        <div class="container section-head">
+
+        </div>
+        <div class="feature-list" role="region" aria-label="Resort highlights">
+          <article class="feature" data-src="images/playground.JPG">
+            <div class="feature-media-wrap">
+              <div class="feature-media" aria-hidden="true"></div>
+            </div>
+            <div class="feature-content">
+              <h3>Pool Playground</h3>
+              <p>
+                Dive into endless fun at our Pool Playground! Featuring interactive water games, splash zones, 
+                and family-friendly activities perfect for kids and adults alike. Let loose with water slides, 
+                floating obstacles, and a safe swimming environment that makes every moment memorable.
+              </p>
+            </div>
+          </article>
+          
+          <article class="feature" data-src="images/greeen.JPG">
+            <div class="feature-media-wrap">
+              <div class="feature-media" aria-hidden="true"></div>
+            </div>
+            <div class="feature-content">
+              <h3>Tropical Greens</h3>
+              <p>
+                Stroll among vibrant gardens and native palms. Our grounds are
+                curated to bring the island’s natural beauty closer to you.
+                Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                Asperiores expedita accusantium nemo aperiam veniam inventore
+                aliquid illum totam vero cumque animi, sapiente ut qui adipisci
+                velit minus excepturi aliquam provident.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Weather & Video Side by Side Section -->
+      <section id="section-weather-video">
+        <div class="container">
+          <div class="section-head">
+            <h2>Stay Informed</h2>
+        </div>
+        </div>
+        <div class="weather-video-grid">
+          <!-- Weather at a Glance -->
+          <div class="weather-card" data-weather-section>
+            <h3 class="subsection-title">Weather at a Glance</h3>
+        <div class="weather" role="region" aria-label="Weather summary">
+          <div class="current">
+            <div class="temp" data-w-temp>--</div>
+            <div>
+              <div style="font-weight: 600" data-w-cond>--</div>
+              <div class="cond" data-w-loc>--</div>
+              <div class="cond" data-w-sugg>--</div>
+            </div>
+          </div>
+          <div class="future" data-w-future>
+            <div class="chip">
+              <div style="font-size: 12px; font-weight: 600">MON</div>
+              <div style="font-size: 20px; font-weight: 700">--</div>
+              <div style="font-size: 10px">--</div>
+            </div>
+            <div class="chip">
+              <div style="font-size: 12px; font-weight: 600">TUE</div>
+              <div style="font-size: 20px; font-weight: 700">--</div>
+              <div style="font-size: 10px">--</div>
+            </div>
+            <div class="chip">
+              <div style="font-size: 12px; font-weight: 600">WED</div>
+              <div style="font-size: 20px; font-weight: 700">--</div>
+              <div style="font-size: 10px">--</div>
+            </div>
+            <div class="chip">
+              <div style="font-size: 12px; font-weight: 600">THU</div>
+              <div style="font-size: 20px; font-weight: 700">--</div>
+              <div style="font-size: 10px">--</div>
+            </div>
+            <div class="chip">
+              <div style="font-size: 12px; font-weight: 600">FRI</div>
+              <div style="font-size: 20px; font-weight: 700">--</div>
+              <div style="font-size: 10px">--</div>
+            </div>
+            <div class="chip">
+              <div style="font-size: 12px; font-weight: 600">SAT</div>
+              <div style="font-size: 20px; font-weight: 700">--</div>
+              <div style="font-size: 10px">--</div>
+            </div>
+            <div class="chip">
+              <div style="font-size: 12px; font-weight: 600">SUN</div>
+              <div style="font-size: 20px; font-weight: 700">--</div>
+              <div style="font-size: 10px">--</div>
+            </div>
+          </div>
+          <a
+            href="#/weather"
+            style="
+              color: var(--color-text);
+              text-decoration: none;
+              font-size: 14px;
+              margin-top: 0px;
+              display: inline-flex;
+              align-items: center;
+              gap: 6px;
+            "
+          >
+            See Details
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M7 17L17 7M17 7H7M17 7V17" />
+            </svg>
+          </a>
+            </div>
+          </div>
+
+          <!-- Video -->
+          <div class="video-card">
+            <h3 class="subsection-title">Experience Kina Resort</h3>
+            <div class="video-embed" role="region" aria-label="Facebook video">
+              <iframe
+                class="video-frame"
+                src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Ffb.watch%2FCNNx5ZE7LZ%2F&show_text=false&width=1280"
+                style="border: none; overflow: hidden"
+                scrolling="no"
+                frameborder="0"
+                allowfullscreen="true"
+                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-cta" class="container">
+        <div class="section-head"><h2>Ready to plan?</h2></div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center">
+          <a class="btn primary" href="#/packages">Book Now</a>
+          <a class="btn hollow" href="#/weather">View Calendar</a>
+        </div>
+      </section>
+    </template>
+
+    <script type="module" src="assets/js/app.js?v=42"></script>
+  </body>
+</html>

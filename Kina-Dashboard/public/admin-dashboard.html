@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Kina Resort</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="icon" type="image/png" href="assets/logo.png">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <img src="/assets/logo.png" alt="Kina Resort Logo" class="logo">
+            <h1>Kina Resort Admin Dashboard</h1>
+            <div class="header-actions">
+                <div class="user-profile">
+                    <div class="profile-icon" id="profileIcon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                    <span class="user-info" id="userInfo"></span>
+                </div>
+                <button class="btn btn-secondary" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="navigation">
+        <button class="nav-btn active" data-view="overview">Overview</button>
+        <button class="nav-btn" data-view="bookings">Bookings</button>
+        <button class="nav-btn" data-view="rooms">Facilities</button>
+        <button class="nav-btn" data-view="staff">Customer</button>
+        <button class="nav-btn" data-view="audit">Audit Logs</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Overview View -->
+        <div id="overview-view" class="view active">
+            <h2>Dashboard Overview</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="totalBookings">0</h3>
+                    <p>Total Bookings</p>
+                    <div class="stat-icon">📊</div>
+                </div>
+                <div class="stat-card">
+                    <h3 id="occupancyRate">0%</h3>
+                    <p>Occupancy Rate</p>
+                    <div class="stat-icon">🏨</div>
+                </div>
+                <div class="stat-card">
+                    <h3>₱<span id="dailyRevenue">0</span></h3>
+                    <p>Daily Revenue</p>
+                    <div class="stat-icon">💰</div>
+                </div>
+                <div class="stat-card">
+                    <h3 id="pendingBookings">0</h3>
+                    <p>Pending Reservations</p>
+                    <div class="stat-icon">⏳</div>
+                </div>
+            </div>
+            
+            <!-- Sales Chart Section -->
+            <div class="chart-section">
+                <div class="chart-header">
+                    <h3>Sales Analytics</h3>
+                    <div class="chart-controls">
+                        <button class="chart-btn active" data-period="daily">Daily</button>
+                        <button class="chart-btn" data-period="weekly">Weekly</button>
+                        <button class="chart-btn" data-period="monthly">Monthly</button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="recent-bookings">
+                <h3>Recent Bookings</h3>
+                <div id="recentBookingsTable"></div>
+            </div>
+        </div>
+
+        <!-- Bookings View -->
+        <div id="bookings-view" class="view">
+            <div class="view-header">
+                <h2>Booking Management</h2>
+                <div class="header-actions-group">
+                    <select id="bookingStatusFilter" class="filter-select">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <button class="btn btn-primary" id="addBookingBtn">Add Booking</button>
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Guest Name</th>
+                            <th>Contact</th>
+                            <th>Room Type</th>
+                            <th>Guests</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Rooms View -->
+        <div id="rooms-view" class="view">
+            <div class="view-header">
+                <h2>Facilities</h2>
+                <div class="header-actions-group">
+                    <button class="btn btn-primary" id="addRoomBtn">Add Room</button>
+                </div>
+            </div>
+            
+            <!-- Tabs for Rooms, Cottages, Facilities -->
+            <div class="room-management-tabs" style="display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 2px solid #e5e7eb;">
+                <button class="room-tab-btn active" data-category="all">All Items</button>
+                <button class="room-tab-btn" data-category="rooms">Rooms</button>
+                <button class="room-tab-btn" data-category="cottages">Cottages</button>
+                <button class="room-tab-btn" data-category="function-halls">Function Halls</button>
+                <button class="room-tab-btn" data-view="table">Table View</button>
+            </div>
+            
+            <!-- Packages Grid View (Guest App Layout) -->
+            <div id="packages-grid-view" style="display: none;">
+                <!-- Rooms Section -->
+                <div id="packages-rooms-section" class="packages-section-container">
+                    <h3 class="section-title" style="font-size: 28px; font-weight: 700; margin-bottom: 20px; color: #333;">Rooms & Suites</h3>
+                    <div id="packages-rooms-grid" class="packages-grid-display"></div>
+                </div>
+                
+                <!-- Cottages Section -->
+                <div id="packages-cottages-section" class="packages-section-container" style="margin-top: 40px;">
+                    <h3 class="section-title" style="font-size: 28px; font-weight: 700; margin-bottom: 20px; color: #333;">Cottages</h3>
+                    <div id="packages-cottages-grid" class="packages-grid-display"></div>
+                </div>
+                
+                <!-- Function Halls Section -->
+                <div id="packages-facilities-section" class="packages-section-container" style="margin-top: 40px;">
+                    <h3 class="section-title" style="font-size: 28px; font-weight: 700; margin-bottom: 20px; color: #333;">Function Hall Services</h3>
+                    <div id="packages-facilities-grid" class="packages-grid-display"></div>
+                </div>
+            </div>
+            
+            <!-- Table View -->
+            <div id="rooms-table-view">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Room Number</th>
+                                <th>Room Type</th>
+                                <th>Status</th>
+                                <th>Price</th>
+                                <th>Last Cleaned</th>
+                                <th>Availability</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="roomsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="standard-rooms" class="rooms-grid-single" style="display: none;"></div>
+        </div>
+
+        <!-- Staff View -->
+        <div id="staff-view" class="view">
+            <div class="view-header">
+                <h2>Customer Accounts</h2>
+                <button class="btn btn-primary" id="addAccountBtn">Add New Account</button>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Last Login</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="staffTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Reports View -->
+        <div id="reports-view" class="view">
+            <h2>Reports</h2>
+            <div class="reports-grid">
+                <div class="report-card">
+                    <h3>Booking Report</h3>
+                    <button class="btn btn-primary">Generate Report</button>
+                </div>
+                <div class="report-card">
+                    <h3>Revenue Report</h3>
+                    <button class="btn btn-primary">Generate Report</button>
+                </div>
+                <div class="report-card">
+                    <h3>Occupancy Report</h3>
+                    <button class="btn btn-primary">Generate Report</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audit Logs View -->
+        <div id="audit-view" class="view">
+            <div class="view-header">
+                <h2>Audit Logs</h2>
+                <span class="realtime-indicator" style="color: #27ae60; font-size: 14px; display: flex; align-items: center; gap: 5px;">
+                    <span style="width: 8px; height: 8px; background: #27ae60; border-radius: 50%; animation: pulse 2s infinite;"></span>
+                    Live Updates
+                </span>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Action</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="auditTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Account Modal -->
+    <div id="accountModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeAccountModal">&times;</span>
+            <h3>Add New Account</h3>
+            <form id="addAccountForm">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" name="full_name" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" name="email" required placeholder="user@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Password *</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" name="password" id="accountPassword" required placeholder="Minimum 6 characters" minlength="6">
+                        <button type="button" class="password-toggle" onclick="togglePassword('accountPassword')">
+                            <svg class="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password *</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" name="confirmPassword" id="accountConfirmPassword" required placeholder="Confirm password" minlength="6">
+                        <button type="button" class="password-toggle" onclick="togglePassword('accountConfirmPassword')">
+                            <svg class="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Role *</label>
+                    <select name="role" required>
+                        <option value="customer">Customer</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                    <button type="button" class="btn btn-secondary" id="cancelAccountBtn">Cancel</button>
+                </div>
+                <div id="accountErrorMessage" class="error-message"></div>
+                <div id="accountSuccessMessage" class="success-message"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Booking Modal -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Add New Booking</h3>
+            <form id="addBookingForm">
+                <div class="form-group">
+                    <label>Guest Name *</label>
+                    <input type="text" name="guest_name" required>
+                </div>
+                <div class="form-group">
+                    <label>Guest Email *</label>
+                    <input type="email" name="guest_email" required>
+                </div>
+                <div class="form-group">
+                    <label>Guest Phone</label>
+                    <input type="tel" name="guest_phone">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Adults *</label>
+                        <input type="number" name="adults" required min="0" value="1" id="adultsInput">
+                    </div>
+                    <div class="form-group">
+                        <label>Kids *</label>
+                        <input type="number" name="kids" required min="0" value="0" id="kidsInput">
+                        <small>1 year old is free</small>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Visit Time *</label>
+                    <select name="visit_time" required>
+                        <option value="">Select Time</option>
+                        <option value="morning">Morning</option>
+                        <option value="night">Night</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Room Type (Optional)</label>
+                    <input type="text" name="room_type" id="roomTypeSelect" placeholder="e.g., Standard, Deluxe, Suite (leave blank if not applicable)">
+                </div>
+                <div class="form-group">
+                    <label>Cottage</label>
+                    <select name="cottage" id="cottageInput">
+                        <option value="">Select Cottage</option>
+                        <option value="tropahan">Open Cottage (6 person) - ₱300</option>
+                        <option value="barkads">Standard Cottage (10 person) - ₱400</option>
+                        <option value="family">Family Cottage (15 person) - ₱500</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Check-in Date *</label>
+                        <input type="date" name="check_in" id="checkInInput" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Check-out Date *</label>
+                        <input type="date" name="check_out" id="checkOutInput" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Booking Time *</label>
+                    <input type="text" name="booking_time" id="bookingTimeInput" required placeholder="e.g., 9:00 AM - 5:00 PM or 9am to 5pm">
+                    
+                </div>
+                <div class="form-group">
+                    <label>Payment Status *</label>
+                    <select name="status" required>
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Create Booking</button>
+                    <button type="button" class="btn btn-secondary" id="cancelBookingBtn">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Booking Details Modal -->
+    <div id="bookingDetailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeBookingDetails">&times;</span>
+            <h3>Booking Details</h3>
+            <div id="bookingDetailsContent"></div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="closeDetailsBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/admin-dashboard.js"></script>
+</body>
+</html>
